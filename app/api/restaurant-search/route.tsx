@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import type { Restaurant } from "@/types/restaurant";
 import { normalize } from "@/utils/regionSearch";
+import { sanitizeRestaurantGoogleMapsUrl } from "@/utils/googleMapsUrl";
 
 export async function POST(request: Request) {
   try {
@@ -88,12 +90,15 @@ export async function POST(request: Request) {
 
     const data = await response.json();
     const normalizedKeyword = normalize(keyword.trim());
-    const filteredRestaurants = (data.places ?? []).filter(
-      (restaurant: { displayName?: { text?: string } }) =>
+    const filteredRestaurants = (data.places ?? [])
+      .filter((restaurant: { displayName?: { text?: string } }) =>
         normalize(restaurant.displayName?.text ?? "").includes(
           normalizedKeyword,
         ),
-    );
+      )
+      .map((restaurant: Restaurant) =>
+        sanitizeRestaurantGoogleMapsUrl(restaurant),
+      );
 
     return NextResponse.json({
       restaurants: filteredRestaurants,

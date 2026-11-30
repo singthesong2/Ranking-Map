@@ -5,29 +5,21 @@ import {
   isRestaurantPlace,
 } from "@/utils/restaurantClassifier";
 import { calculateDistance } from "@/utils/calculateDistance";
+import { restaurantRequestSchema } from "@/schemas/restaurantRequestSchema";
+import { sanitizeRestaurantGoogleMapsUrl } from "@/utils/googleMapsUrl";
 
 export async function POST(request: Request) {
-  const {
-    latitude,
-    longitude,
-    radius,
-    category,
-  }: {
-    latitude: number;
-    longitude: number;
-    radius: number;
-    category: RestaurantCategory;
-  } = await request.json();
+  const body: unknown = await request.json().catch(() => null);
+  const parsed = restaurantRequestSchema.safeParse(body);
 
-  if (latitude == null || longitude == null || radius == null) {
+  if (!parsed.success) {
     return Response.json(
-      { message: "위치 정보가 필요합니다." },
+      { message: "검색 요청 정보가 올바르지 않습니다." },
       { status: 400 },
     );
   }
 
-  const safeRadius = Math.min(5000, Math.max(100, Number(radius)));
-
+  const { latitude, longitude, radius, category } = parsed.data;
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
 
   if (!apiKey) {
@@ -83,7 +75,6 @@ export async function POST(request: Request) {
           "X-Goog-FieldMask":
             "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.types,places.primaryType,places.googleMapsUri",
         },
-
         body: JSON.stringify({
           textQuery,
           languageCode: "ko",
@@ -95,7 +86,7 @@ export async function POST(request: Request) {
                 latitude,
                 longitude,
               },
-              radius: safeRadius,
+              radius,
             },
           },
         }),
@@ -103,10 +94,6 @@ export async function POST(request: Request) {
     );
 
     if (!response.ok) {
-      const error = await response.text();
-
-      console.error("Google Text Search Error:", error);
-
       return new Response(null, {
         status: 500,
       });
@@ -115,9 +102,7 @@ export async function POST(request: Request) {
     const data: {
       places?: Restaurant[];
     } = await response.json();
-
     const places = data.places ?? [];
-
     const filteredPlaces = places
       .filter((restaurant) => {
         const distance = calculateDistance(
@@ -126,22 +111,19 @@ export async function POST(request: Request) {
           restaurant.location.latitude,
           restaurant.location.longitude,
         );
-
-        return distance <= safeRadius;
+        return distance <= radius;
       })
       .filter((restaurant) => !isExcludedRestaurant(restaurant))
       .filter((restaurant) => classifyRestaurant(restaurant) === category)
       .sort((a, b) => {
         const reviewDifference =
           (b.userRatingCount ?? 0) - (a.userRatingCount ?? 0);
-
-        if (reviewDifference !== 0) {
-          return reviewDifference;
-        }
+        if (reviewDifference !== 0) return reviewDifference;
 
         return (b.rating ?? 0) - (a.rating ?? 0);
       })
-      .slice(0, 10);
+      .slice(0, 10)
+      .map(sanitizeRestaurantGoogleMapsUrl);
 
     return Response.json({
       places: filteredPlaces,
@@ -158,7 +140,6 @@ export async function POST(request: Request) {
         "X-Goog-FieldMask":
           "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.types,places.primaryType,places.googleMapsUri",
       },
-
       body: JSON.stringify({
         ...(category === "all"
           ? { includedPrimaryTypes: ["restaurant"] }
@@ -173,7 +154,7 @@ export async function POST(request: Request) {
               latitude,
               longitude,
             },
-            radius: safeRadius,
+            radius,
           },
         },
         rankPreference: "POPULARITY",
@@ -202,6 +183,6 @@ export async function POST(request: Request) {
         );
 
   return Response.json({
-    places: filteredPlaces,
+    places: filteredPlaces.map(sanitizeRestaurantGoogleMapsUrl),
   });
 }

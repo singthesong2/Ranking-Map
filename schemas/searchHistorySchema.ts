@@ -3,8 +3,8 @@ import { z } from "zod";
 const commonFields = {
   id: z.string().min(1).max(512),
   label: z.string().trim().min(1).max(120),
-  latitude: z.number().finite().min(-90).max(90),
-  longitude: z.number().finite().min(-180).max(180),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
   searchedAt: z.number().int().nonnegative(),
 };
 
