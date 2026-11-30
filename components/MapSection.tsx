@@ -50,14 +50,30 @@ function MapSection({
   );
   const searchPinRef = useRef<kakao.maps.Marker | null>(null);
   const selectedRestaurant = useMapStore((state) => state.selectedRestaurant);
+  const selectedRestaurantPreviewOpen = useMapStore(
+    (state) => state.selectedRestaurantPreviewOpen,
+  );
+  const setSelectedRestaurantPreviewOpen = useMapStore(
+    (state) => state.setSelectedRestaurantPreviewOpen,
+  );
   const setSearchCenter = useMapStore((state) => state.setSearchCenter);
-  const handleMarkerSelect = useCallback((restaurant: Restaurant) => {
-    setPreviewRestaurantId(restaurant.id);
-  }, []);
+  const handleMarkerSelect = useCallback(
+    (restaurant: Restaurant) => {
+      setSelectedRestaurantPreviewOpen(false);
+      setPreviewRestaurantId(restaurant.id);
+    },
+    [setSelectedRestaurantPreviewOpen],
+  );
+
+  const handleSelectedMarkerSelect = useCallback(() => {
+    setPreviewRestaurantId(null);
+    setSelectedRestaurantPreviewOpen(true);
+  }, [setSelectedRestaurantPreviewOpen]);
 
   const closePreview = useCallback(() => {
     setPreviewRestaurantId(null);
-  }, []);
+    setSelectedRestaurantPreviewOpen(false);
+  }, [setSelectedRestaurantPreviewOpen]);
 
   useRestaurantMarkers({
     mapReady,
@@ -75,6 +91,7 @@ function MapSection({
     selectedRestaurant,
     searchLatitude,
     searchLongitude,
+    onMarkerSelect: handleSelectedMarkerSelect,
   });
 
   useCurrentLocationMarker({
@@ -85,14 +102,18 @@ function MapSection({
   });
 
   const radius = useMapStore((state) => state.radius);
+  const isSelectedRestaurantPreview =
+    selectedRestaurantPreviewOpen && selectedRestaurant !== null;
   const previewRestaurant =
+    (isSelectedRestaurantPreview ? selectedRestaurant : null) ??
     restaurants.find((restaurant) => restaurant.id === previewRestaurantId) ??
     null;
-  useOutsideClick(mapSectionRef, closePreview, previewRestaurantId !== null);
+  useOutsideClick(mapSectionRef, closePreview, previewRestaurant !== null);
 
   const handleStartSelecting = () => {
     if (!mapRef.current) return;
 
+    closePreview();
     setIsSelectingLocation(true);
   };
 
@@ -103,6 +124,7 @@ function MapSection({
     const latitude = center.getLat();
     const longitude = center.getLng();
 
+    closePreview();
     setSearchCenter({ latitude, longitude });
     setIsSelectingLocation(false);
   };
@@ -115,6 +137,7 @@ function MapSection({
     if (!mapRef.current) return;
     if (latitude === null || longitude === null) return;
 
+    closePreview();
     const currentPosition = new window.kakao.maps.LatLng(latitude, longitude);
     mapRef.current.panTo(currentPosition);
     setIsSelectingLocation(false);
@@ -125,6 +148,7 @@ function MapSection({
     if (!mapRef.current) return;
     if (searchLatitude === null || searchLongitude === null) return;
 
+    closePreview();
     const position = new window.kakao.maps.LatLng(
       searchLatitude,
       searchLongitude,
@@ -337,12 +361,20 @@ function MapSection({
           </div>
         )}
         {mapReady && previewRestaurant && (
-          <RestaurantMarkerPreview
-            restaurant={previewRestaurant}
-            searchLatitude={searchLatitude}
-            searchLongitude={searchLongitude}
-            onClose={closePreview}
-          />
+          <div
+            className={
+              isSelectedRestaurantPreview
+                ? "[@media(hover:hover)_and_(pointer:fine)]:hidden"
+                : ""
+            }
+          >
+            <RestaurantMarkerPreview
+              restaurant={previewRestaurant}
+              searchLatitude={searchLatitude}
+              searchLongitude={searchLongitude}
+              onClose={closePreview}
+            />
+          </div>
         )}
       </div>
     </section>

@@ -81,7 +81,7 @@ Kakao Maps로 음식점 위치를 표시하고, Google Places API로 음식점 �
 | 요청 제한        | Upstash Redis, Rate Limiting                       | API 요청 횟수 제한                                                  |
 | 지도             | Kakao Maps JavaScript SDK                          | 지도, 마커, 검색 반경 표시                                          |
 | 장소 데이터      | Google Places API                                  | 음식점 검색 및 장소 정보 조회                                       |
-| 보안             | Next.js Proxy, HTTP Security Headers, CSP, URL API | 음식점 검색 및 장소 정보 조회                                       |
+| 보안             | Next.js Proxy, HTTP Security Headers, CSP, URL API | 요청 제한, 응답 보안 정책, 외부 URL 검증                            |
 | 접근성/기기 대응 | CSS Safe Area, prefers-reduced-motion              | iOS 안전 영역 및 사용자 모션 감소 설정 대응                         |
 | 최적화           | Debounce (Custom Hook)                             | 지역·음식점 검색어 입력 및 검색 반경 변경 시 불필요한 API 요청 감소 |
 | 기타             | Geolocation API, Tabler Icons React                | 위치 조회, 아이콘                                                   |
