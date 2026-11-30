@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { Restaurant } from "@/types/restaurant";
+import { throwIfRateLimited } from "@/utils/rateLimitToast";
 
 interface RestaurantSearchResponse {
   restaurants: Restaurant[];
@@ -50,6 +51,8 @@ function useRestaurantSearch({
         }),
         signal,
       });
+
+      throwIfRateLimited(response);
 
       if (!response.ok) throw new Error("음식점 검색에 실패했습니다.");
       return (await response.json()) as RestaurantSearchResponse;
