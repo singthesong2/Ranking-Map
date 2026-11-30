@@ -14,6 +14,7 @@ interface UseSelectedRestaurantMarkerProps {
   selectedRestaurant: Restaurant | null;
   searchLatitude: number | null;
   searchLongitude: number | null;
+  onMarkerSelect: () => void;
 }
 
 export function useSelectedRestaurantMarker({
@@ -23,17 +24,16 @@ export function useSelectedRestaurantMarker({
   selectedRestaurant,
   searchLatitude,
   searchLongitude,
+  onMarkerSelect,
 }: UseSelectedRestaurantMarkerProps) {
   useEffect(() => {
     if (!mapReady || !mapRef.current || !selectedRestaurant) return;
 
     const map = mapRef.current;
-
     const position = new window.kakao.maps.LatLng(
       selectedRestaurant.location.latitude,
       selectedRestaurant.location.longitude,
     );
-
     const markerImage = new window.kakao.maps.MarkerImage(
       "/restaurant-pin.svg",
       new window.kakao.maps.Size(90, 78),
@@ -41,7 +41,6 @@ export function useSelectedRestaurantMarker({
         offset: new window.kakao.maps.Point(45, 78),
       },
     );
-
     const marker = new window.kakao.maps.Marker({
       position,
       image: markerImage,
@@ -53,6 +52,11 @@ export function useSelectedRestaurantMarker({
     let hoverOverlay: kakao.maps.CustomOverlay | null = null;
 
     const handleMouseOver = () => {
+      const mouseHoverQuery = window.matchMedia(
+        "(hover: hover) and (pointer: fine)",
+      );
+
+      if (!mouseHoverQuery.matches) return;
       if (hoverOverlay) hoverOverlay.setMap(null);
 
       const infoBox = document.createElement("div");
@@ -68,7 +72,6 @@ export function useSelectedRestaurantMarker({
       name.style.fontSize = "14px";
       name.style.fontWeight = "700";
       name.style.color = "#111827";
-
       const distance =
         searchLatitude !== null && searchLongitude !== null
           ? calculateDistance(
@@ -78,8 +81,6 @@ export function useSelectedRestaurantMarker({
               selectedRestaurant.location.longitude,
             )
           : null;
-
-      const info = document.createElement("div");
       const reviewCount =
         selectedRestaurant.userRatingCount != null
           ? `${selectedRestaurant.userRatingCount}개`
@@ -88,17 +89,20 @@ export function useSelectedRestaurantMarker({
         distance !== null
           ? `약 ${calculateWalkingMinutes(distance)}분`
           : "정보 없음";
-      info.textContent =
-        `⭐ ${selectedRestaurant.rating ?? "정보 없음"}` +
-        ` / 리뷰 : ${reviewCount}` +
-        ` / 도보 : ${walkingTime}`;
-
+      const info = document.createElement("div");
       info.style.marginTop = "4px";
       info.style.fontSize = "12px";
       info.style.color = "#6b7280";
-
-      infoBox.appendChild(name);
-      infoBox.appendChild(info);
+      const star = document.createElement("span");
+      star.textContent = "★";
+      star.style.color = "#D49A38";
+      const details = document.createElement("span");
+      details.textContent =
+        ` ${selectedRestaurant.rating ?? "정보 없음"}` +
+        ` / 리뷰 : ${reviewCount}` +
+        ` / 도보 : ${walkingTime}`;
+      info.append(star, details);
+      infoBox.append(name, info);
 
       hoverOverlay = new window.kakao.maps.CustomOverlay({
         position,
@@ -119,6 +123,15 @@ export function useSelectedRestaurantMarker({
     };
 
     const handleClick = () => {
+      const mouseHoverQuery = window.matchMedia(
+        "(hover: hover) and (pointer: fine)",
+      );
+
+      if (!mouseHoverQuery.matches) {
+        onMarkerSelect();
+        return;
+      }
+
       if (!selectedRestaurant.googleMapsUri) return;
 
       window.open(
@@ -127,12 +140,12 @@ export function useSelectedRestaurantMarker({
         "noopener,noreferrer",
       );
     };
+
     window.kakao.maps.event.addListener(marker, "mouseover", handleMouseOver);
     window.kakao.maps.event.addListener(marker, "mouseout", handleMouseOut);
     window.kakao.maps.event.addListener(marker, "click", handleClick);
 
     map.panTo(position);
-
     mapContainerRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "center",
@@ -161,5 +174,6 @@ export function useSelectedRestaurantMarker({
     mapContainerRef,
     searchLatitude,
     searchLongitude,
+    onMarkerSelect,
   ]);
 }
