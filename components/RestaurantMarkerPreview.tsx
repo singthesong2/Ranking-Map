@@ -82,7 +82,7 @@ function RestaurantMarkerPreview({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-[#B5616E] hover:text-[#9D5360] sm:text-sm"
           >
-            Google 지도에서 자세히 보기
+            Google 지도에서 보기
             <svg
               aria-hidden="true"
               width="13"
