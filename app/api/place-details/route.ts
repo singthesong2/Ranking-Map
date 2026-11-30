@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getSafeGoogleMapsUrl } from "@/utils/googleMapsUrl";
 
 export async function GET(request: NextRequest) {
   const placeId = request.nextUrl.searchParams.get("id")?.trim();
@@ -75,10 +76,7 @@ export async function GET(request: NextRequest) {
           latitude: place.location.latitude,
           longitude: place.location.longitude,
         },
-        googleMapsUri:
-          typeof place.googleMapsUri === "string"
-            ? place.googleMapsUri
-            : `https://www.google.com/maps/search/?api=1&query=restaurant&query_place_id=${encodeURIComponent(place.id)}`,
+        googleMapsUri: getSafeGoogleMapsUrl(place.googleMapsUri, place.id),
       },
       {
         headers: {
