@@ -45,10 +45,11 @@ function MapSection({
   } = useKakaoMapLoader(mapContainerRef, initialLatitude, initialLongitude);
   const radiusCircleRef = useRef<kakao.maps.Circle | null>(null);
   const [isSelectingLocation, setIsSelectingLocation] = useState(false);
-  const [previewRestaurantId, setPreviewRestaurantId] = useState<string | null>(
-    null,
-  );
   const searchPinRef = useRef<kakao.maps.Marker | null>(null);
+  const previewRestaurantId = useMapStore((state) => state.previewRestaurantId);
+  const setPreviewRestaurantId = useMapStore(
+    (state) => state.setPreviewRestaurantId,
+  );
   const selectedRestaurant = useMapStore((state) => state.selectedRestaurant);
   const selectedRestaurantPreviewOpen = useMapStore(
     (state) => state.selectedRestaurantPreviewOpen,

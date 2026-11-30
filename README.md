@@ -7,7 +7,7 @@ Kakao Maps로 음식점 위치를 표시하고, Google Places API로 음식점 �
 - **배포 사이트:** https://ranking-map.vercel.app
 - **GitHub:** https://github.com/singthesong2/Ranking-Map
 - **개발 형태:** 개인 프로젝트
-- **개발 기간:** [2026.10.11 ~ 2026.11.26]
+- **개발 기간:** [2026.10.11 ~ 2026.12.01]
 
 ## 목차
 
@@ -193,6 +193,7 @@ rankingmap/
 └── utils/                                # 공통 함수
     ├── calculateDistance.ts              # 거리·예상 도보 시간 계산
     ├── googleMapsUrl.ts                  # Google Maps URL 검증 및 대체 URL 생성
+    ├── rateLimitToast.ts                 # API 과요청시 사용자 토스트 알림
     ├── regionSearch.ts                   # 지역 검색 관련 처리
     ├── restaurantClassifier.ts           # 음식점 분류 및 제외 필터
     ├── shareSearch.ts                    # 검색 조건 공유 처리
