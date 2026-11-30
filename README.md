@@ -16,6 +16,7 @@ Kakao Maps로 음식점 위치를 표시하고, Google Places API로 음식점 �
 - [기술 스택](#기술-스택)
 - [프로젝트 파일 구조](#프로젝트-파일-구조)
 - [API 구성](#api-구성)
+- [보안 및 안정성 개선](#보안-안정성-개선)
 - [실행 방법](#실행-방법)
 - [환경 변수](#환경-변수)
 - [주요 화면](#주요-화면)
@@ -69,23 +70,23 @@ Kakao Maps로 음식점 위치를 표시하고, Google Places API로 음식점 �
 
 ## 기술 스택
 
-| 구분             | 사용 기술                                          | 역할                                                                |
-| ---------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
-| 프레임워크       | Next.js (App Router), React                        | 화면 구성, 서버 API Route                                           |
-| 언어             | TypeScript                                         | 컴포넌트 및 데이터 타입 관리                                        |
-| 스타일           | Tailwind CSS, Wanted Sans                          | 반응형 UI, 웹폰트                                                   |
-| 전역 상태        | Zustand                                            | 지도, 즐겨찾기, 검색 기록, 토스트 상태                              |
-| 데이터 패칭      | TanStack Query                                     | API 요청, 캐싱, 키워드 검색 페이지 관리                             |
-| 데이터 저장      | localStorage                                       | 브라우저 내 데이터 저장                                             |
-| 데이터 검증      | Zod                                                | 검색 기록 및 공유 검색 데이터 스키마                                |
-| 요청 제한        | Upstash Redis, Rate Limiting                       | API 요청 횟수 제한                                                  |
-| 지도             | Kakao Maps JavaScript SDK                          | 지도, 마커, 검색 반경 표시                                          |
-| 장소 데이터      | Google Places API                                  | 음식점 검색 및 장소 정보 조회                                       |
-| 보안             | Next.js Proxy, HTTP Security Headers, CSP, URL API | 요청 제한, 응답 보안 정책, 외부 URL 검증                            |
-| 접근성/기기 대응 | CSS Safe Area, prefers-reduced-motion              | iOS 안전 영역 및 사용자 모션 감소 설정 대응                         |
-| 최적화           | Debounce (Custom Hook)                             | 지역·음식점 검색어 입력 및 검색 반경 변경 시 불필요한 API 요청 감소 |
-| 기타             | Geolocation API, Tabler Icons React                | 위치 조회, 아이콘                                                   |
-| 개발 및 배포     | Git, GitHub, Vercel                                | 버전 관리, 디버깅, 배포                                             |
+| 구분             | 사용 기술                                                          | 역할                                                                |
+| ---------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| 프레임워크       | Next.js (App Router), React                                        | 화면 구성, 서버 API Route                                           |
+| 언어             | TypeScript                                                         | 컴포넌트 및 데이터 타입 관리                                        |
+| 스타일           | Tailwind CSS, Wanted Sans                                          | 반응형 UI, 웹폰트                                                   |
+| 전역 상태        | Zustand                                                            | 지도, 즐겨찾기, 검색 기록, 토스트 상태                              |
+| 데이터 패칭      | TanStack Query                                                     | API 요청, 캐싱, 키워드 검색 페이지 관리                             |
+| 데이터 저장      | localStorage                                                       | 브라우저 내 데이터 저장                                             |
+| 데이터 검증      | Zod                                                                | 검색 기록 및 공유 검색 데이터 스키마                                |
+| 요청 제한        | Upstash Redis, Rate Limiting                                       | API 요청 횟수 제한                                                  |
+| 지도             | Kakao Maps JavaScript SDK                                          | 지도, 마커, 검색 반경 표시                                          |
+| 장소 데이터      | Google Places API                                                  | 음식점 검색 및 장소 정보 조회                                       |
+| 보안             | Next.js Proxy, HTTP Security Headers, 기본 CSP, JavaScript URL API | API 요청 제한, HTTP 보안 헤더 설정, 외부 URL 검증                   |
+| 접근성/기기 대응 | CSS Safe Area, prefers-reduced-motion                              | iOS 안전 영역 및 사용자 모션 감소 설정 대응                         |
+| 최적화           | Debounce (Custom Hook)                                             | 지역·음식점 검색어 입력 및 검색 반경 변경 시 불필요한 API 요청 감소 |
+| 기타             | Geolocation API, Tabler Icons React                                | 위치 조회, 아이콘                                                   |
+| 개발 및 배포     | Git, GitHub, Vercel                                                | 버전 관리, 디버깅, 배포                                             |
 
 ## 프로젝트 파일 구조
 
@@ -221,7 +222,7 @@ rankingmap/
 - 검색어·좌표·반경을 `queryKey`로 관리
 - `nextPageToken`을 다음 요청의 `pageToken`으로 전달할 수 있도록 구성
 - 페이지별 결과를 합치고 음식점 ID 기준 중복 제거
-- `AbortSignal` 전달을 통한 요청 취소 지원
+- TanStack Query의 `AbortSignal`을 `fetch`에 전달하여 불필요해진 요청의 취소 지원
 
 ### API 요청 처리 시 보안 검증
 
