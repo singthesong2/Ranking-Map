@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RestaurantCategory, Restaurant } from "@/types/restaurant";
+import { throwIfRateLimited } from "@/utils/rateLimitToast";
 
 interface RestaurantsResponse {
   places?: Restaurant[];
@@ -51,6 +52,8 @@ function useRestaurants({
         }),
         signal,
       });
+
+      throwIfRateLimited(response);
 
       if (!response.ok) {
         throw new Error("맛집 정보 요청 실패");

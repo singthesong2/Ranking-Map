@@ -14,6 +14,7 @@ import { useFavoritesStore } from "@/stores/useFavoritesStore";
 import { useMapStore } from "@/stores/useMapStore";
 import { useToastStore } from "@/stores/useToastStore";
 import FavoriteDetailsSkeleton from "@/components/FavoriteDetailsSkeleton";
+import { RateLimitError, throwIfRateLimited } from "@/utils/rateLimitToast";
 import ConfirmModal from "@/components/ConfirmModal";
 
 type FavoritePlaceDetails = Pick<
@@ -54,6 +55,8 @@ export default function FavoritesPanel({
           { signal },
         );
 
+        throwIfRateLimited(response, "잠시 후 다시 시도해 주세요.");
+
         if (!response.ok) throw new Error("음식점 정보 조회 실패");
 
         return response.json();
@@ -62,7 +65,8 @@ export default function FavoritesPanel({
       enabled: isOpen && !restaurantDetails[id],
       staleTime: 5 * 60 * 1000,
       gcTime: 30 * 60 * 1000,
-      retry: 1,
+      retry: (failureCount: number, error: unknown) =>
+        !(error instanceof RateLimitError) && failureCount < 1,
       refetchOnWindowFocus: false,
     })),
   });
