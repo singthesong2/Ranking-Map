@@ -12,6 +12,7 @@ interface MapStore {
   selectedRestaurantPreviewOpen: boolean;
   previewRestaurantId: string | null;
   restaurantResultsOpen: boolean;
+  returnToSearchCenterRequestId: number;
   radius: number;
 
   setSearchCenter: (center: SearchCenter | null) => void;
@@ -19,6 +20,7 @@ interface MapStore {
   setSelectedRestaurantPreviewOpen: (open: boolean) => void;
   setPreviewRestaurantId: (id: string | null) => void;
   setRestaurantResultsOpen: (open: boolean) => void;
+  requestReturnToSearchCenter: () => void;
   setRadius: (radius: number) => void;
 }
 
@@ -28,6 +30,7 @@ export const useMapStore = create<MapStore>()((set) => ({
   selectedRestaurantPreviewOpen: false,
   previewRestaurantId: null,
   restaurantResultsOpen: true,
+  returnToSearchCenterRequestId: 0,
   radius: 1000,
 
   setSearchCenter: (center) =>
@@ -59,6 +62,11 @@ export const useMapStore = create<MapStore>()((set) => ({
     set({
       restaurantResultsOpen: open,
     }),
+
+  requestReturnToSearchCenter: () =>
+    set((state) => ({
+      returnToSearchCenterRequestId: state.returnToSearchCenterRequestId + 1,
+    })),
 
   setRadius: (radius) =>
     set({
