@@ -103,6 +103,10 @@ function MapSection({
   });
 
   const radius = useMapStore((state) => state.radius);
+  const returnToSearchCenterRequestId = useMapStore(
+    (state) => state.returnToSearchCenterRequestId,
+  );
+  const lastHandledReturnRequestIdRef = useRef(0);
   const isSelectedRestaurantPreview =
     selectedRestaurantPreviewOpen && selectedRestaurant !== null;
   const previewRestaurant =
@@ -263,6 +267,28 @@ function MapSection({
 
     map.setCenter(searchPosition);
   }, [searchLatitude, searchLongitude, mapReady]);
+
+  useEffect(() => {
+    if (!mapReady || !mapRef.current) return;
+    if (searchLatitude === null || searchLongitude === null) return;
+    if (returnToSearchCenterRequestId === 0) return;
+    if (lastHandledReturnRequestIdRef.current === returnToSearchCenterRequestId)
+      return;
+
+    lastHandledReturnRequestIdRef.current = returnToSearchCenterRequestId;
+    const position = new window.kakao.maps.LatLng(
+      searchLatitude,
+      searchLongitude,
+    );
+
+    mapRef.current.panTo(position);
+  }, [
+    returnToSearchCenterRequestId,
+    mapReady,
+    mapRef,
+    searchLatitude,
+    searchLongitude,
+  ]);
 
   useEffect(() => {
     if (!mapReady || !mapContainerRef.current || !mapRef.current) return;

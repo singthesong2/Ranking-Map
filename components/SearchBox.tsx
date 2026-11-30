@@ -118,6 +118,9 @@ function SearchBox({
   const setRestaurantResultsOpen = useMapStore(
     (state) => state.setRestaurantResultsOpen,
   );
+  const requestReturnToSearchCenter = useMapStore(
+    (state) => state.requestReturnToSearchCenter,
+  );
   const addHistory = useSearchHistoryStore((state) => state.addHistory);
   const clearHistoryByMode = useSearchHistoryStore(
     (state) => state.clearHistoryByMode,
@@ -253,6 +256,8 @@ function SearchBox({
     setShowHistory(false);
     onRestaurantMapSelect(null);
     setRestaurantResultsOpen(true);
+
+    if (latitude !== null && longitude !== null) requestReturnToSearchCenter();
   };
 
   useEffect(() => {
