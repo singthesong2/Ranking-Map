@@ -241,12 +241,9 @@ Google Places API는 요청량에 따라 비용이 발생할 수 있으므로, �
 
 **주요 구현 내용**
 
-- Upstash Redis 기반 **Sliding Window** 방식 사용
-- 요청 제한 기준: **1분당 최대 30회**
-- 다음 API 경로에 요청 제한 적용
-  - `/api/restaurants`
-  - `/api/restaurant-search`
-  - `/api/place-details`
+- Upstash Redis를 이용해 일정 시간 동안의 API 요청 횟수 관리
+- 요청 제한 기준: **1분당 최대 20회**
+- 음식점 검색 및 장소 정보 조회 API에 적용
 - 요청 제한을 초과하면 HTTP `429 Too Many Requests` 응답을 반환하도록 구성
 
 **관련 파일**
